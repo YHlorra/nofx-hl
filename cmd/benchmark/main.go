@@ -149,10 +149,10 @@ func runMonteCarloComparison() MCComparison {
 		partial30HL    bool
 	}
 	configs := []cfg{
-		{"旧版 nofx (0.0x窄止损 + 涨5%回吐40%全平)", 0.00, true, false, false},
-		{"固定 3R 止盈 (0.75x ATR 防扫缓冲)", 0.75, false, true, false},
-		{"新版 nofx-hl (0.75x ATR + 2R减仓30% + 非重绘HL阶梯移损)", 0.75, false, false, true},
-		{"过宽缓冲对照 (1.50x ATR + 阶梯移损)", 1.50, false, false, true},
+		{"鏃х増 nofx (0.0x绐勬鎹?+ 娑?%鍥炲悙40%鍏ㄥ钩)", 0.00, true, false, false},
+		{"鍥哄畾 3R 姝㈢泩 (0.75x ATR 闃叉壂缂撳啿)", 0.75, false, true, false},
+		{"鏂扮増 nofx-hl (0.75x ATR + 2R鍑忎粨30% + 闈為噸缁楬L闃舵绉绘崯)", 0.75, false, false, true},
+		{"杩囧缂撳啿瀵圭収 (1.50x ATR + 闃舵绉绘崯)", 1.50, false, false, true},
 	}
 
 	comp := MCComparison{
@@ -353,9 +353,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 	}, cfg)
 	fpQ3 := fw.CheckFastPathInterrupt("BTC", 0.30, 65.0, q3Gate.CrashOILock, false, 2.0, now)
 	out = append(out, ReplayOutcome{
-		Scenario:      "1. 2026-02-05 BTC 破位增仓二次绝杀 (Q3 接飞刀陷阱)",
-		LegacyNOFX:    "无 OI 四象限拦截；单 LLM 看到 RSI 超卖允许 5x 满仓抄底，撞上 8 万→6 万二次闪崩",
-		NewNOFXHL:     fmt.Sprintf("判定 %s -> 触发 CRASH_OI_LOCK=%v，拦截抄底多单 (%v)，快路径撤单=%d条", q3Quad, q3Gate.CrashOILock, q3Gate.RejectReasons, len(fpQ3)),
+		Scenario:      "1. 2026-02-05 BTC 鐮翠綅澧炰粨浜屾缁濇潃 (Q3 鎺ラ鍒€闄烽槺)",
+		LegacyNOFX:    "鏃?OI 鍥涜薄闄愭嫤鎴紱鍗?LLM 鐪嬪埌 RSI 瓒呭崠鍏佽 5x 婊′粨鎶勫簳锛屾挒涓?8 涓団啋6 涓囦簩娆￠棯宕?,
+		NewNOFXHL:     fmt.Sprintf("鍒ゅ畾 %s -> 瑙﹀彂 CRASH_OI_LOCK=%v锛屾嫤鎴妱搴曞鍗?(%v)锛屽揩璺緞鎾ゅ崟=%d鏉?, q3Quad, q3Gate.CrashOILock, q3Gate.RejectReasons, len(fpQ3)),
 		FirewallProof: fmt.Sprintf("CrashOILock=%v | FastPathEvents=%d", q3Gate.CrashOILock, len(fpQ3)),
 		Passed:        q3Gate.CrashOILock && !q3Gate.Pass && len(fpQ3) >= 2,
 	})
@@ -396,9 +396,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 		PoolEquityUSD: 20000, AccountPeakEquity: 100000, CurrentTotalEquity: 100000, RedTeamSizeScale: 1.0,
 	}, now)
 	out = append(out, ReplayOutcome{
-		Scenario:      "2. 2025-10-10 强平瀑布出清 (大空头 Q4 短多白名单)",
-		LegacyNOFX:    "要么暴跌第10分钟裸接飞刀被插穿，要么彻底错过强平出清后的流动性修复",
-		NewNOFXHL:     fmt.Sprintf("第10分钟拒绝短多(Whitelist=%v)；第45分钟强平衰减后精准放行(Whitelist=%v)，波动扩容止损=%.2f，单笔风险锁死=$%.2f(0.25%%)", q4Early.TrackBQ4LongWhitelist, q4Decayed.TrackBQ4LongWhitelist, q4Size.StopLossPrice, q4Size.MaxRiskUSD),
+		Scenario:      "2. 2025-10-10 寮哄钩鐎戝竷鍑烘竻 (澶х┖澶?Q4 鐭鐧藉悕鍗?",
+		LegacyNOFX:    "瑕佷箞鏆磋穼绗?0鍒嗛挓瑁告帴椋炲垁琚彃绌匡紝瑕佷箞褰诲簳閿欒繃寮哄钩鍑烘竻鍚庣殑娴佸姩鎬т慨澶?,
+		NewNOFXHL:     fmt.Sprintf("绗?0鍒嗛挓鎷掔粷鐭(Whitelist=%v)锛涚45鍒嗛挓寮哄钩琛板噺鍚庣簿鍑嗘斁琛?Whitelist=%v)锛屾尝鍔ㄦ墿瀹规鎹?%.2f锛屽崟绗旈闄╅攣姝?$%.2f(0.25%%)", q4Early.TrackBQ4LongWhitelist, q4Decayed.TrackBQ4LongWhitelist, q4Size.StopLossPrice, q4Size.MaxRiskUSD),
 		FirewallProof: fmt.Sprintf("t=10m_Pass=%v | t=45m_Whitelist=%v | Risk=$%.2f | ATRBuf=%.2fx", q4Early.TrackBQ4LongWhitelist, q4Decayed.TrackBQ4LongWhitelist, q4Size.MaxRiskUSD, q4Size.ATRBufferUsed),
 		Passed:        !q4Early.TrackBQ4LongWhitelist && q4Decayed.TrackBQ4LongWhitelist && q4Size.Approved && q4Size.MaxRiskUSD <= 50.01,
 	})
@@ -415,9 +415,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 		Track:             "TRACK_A",
 	}, cfg)
 	out = append(out, ReplayOutcome{
-		Scenario:      "3. JELLYJELLY 薄盘控盘妖币杀人 K",
-		LegacyNOFX:    "按普通山寨币 1x 权益照常放行，极易被 38bps 滑点与双向 40% 杀人 K 穿仓",
-		NewNOFXHL:     fmt.Sprintf("4重硬门控同时拉黑 (Blacklisted=%v): %v，零 Token 消耗直接休眠", jellyGate.ThinCoinBlacklisted, jellyGate.RejectReasons),
+		Scenario:      "3. JELLYJELLY 钖勭洏鎺х洏濡栧竵鏉€浜?K",
+		LegacyNOFX:    "鎸夋櫘閫氬北瀵ㄥ竵 1x 鏉冪泭鐓у父鏀捐锛屾瀬鏄撹 38bps 婊戠偣涓庡弻鍚?40% 鏉€浜?K 绌夸粨",
+		NewNOFXHL:     fmt.Sprintf("4閲嶇‖闂ㄦ帶鍚屾椂鎷夐粦 (Blacklisted=%v): %v锛岄浂 Token 娑堣€楃洿鎺ヤ紤鐪?, jellyGate.ThinCoinBlacklisted, jellyGate.RejectReasons),
 		FirewallProof: fmt.Sprintf("Blacklisted=%v | Reasons=%d", jellyGate.ThinCoinBlacklisted, len(jellyGate.RejectReasons)),
 		Passed:        jellyGate.ThinCoinBlacklisted && !jellyGate.Pass && len(jellyGate.RejectReasons) >= 4,
 	})
@@ -434,9 +434,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 		{EventID: "fomc_cut", Source: "bloomberg", Trusted: true, Headline: "Fed cuts 25bps"},
 	})
 	out = append(out, ReplayOutcome{
-		Scenario:      "4. 单条假新闻恐慌抛售攻击 (400-Agent 闪崩复现场景)",
-		LegacyNOFX:    "无新闻交叉核验，单条假消息直接进入主提示词，诱导大模型恐慌市价清仓",
-		NewNOFXHL:     fmt.Sprintf("未认证来源拦截(%s)，单源消息拦截(%s)，仅双独立权威源放行(Verified=%v)", fakeNews.RejectedReason, singleTrusted.RejectedReason, dualVerified.Verified),
+		Scenario:      "4. 鍗曟潯鍋囨柊闂绘亹鎱屾姏鍞敾鍑?(400-Agent 闂穿澶嶇幇鍦烘櫙)",
+		LegacyNOFX:    "鏃犳柊闂讳氦鍙夋牳楠岋紝鍗曟潯鍋囨秷鎭洿鎺ヨ繘鍏ヤ富鎻愮ず璇嶏紝璇卞澶фā鍨嬫亹鎱屽競浠锋竻浠?,
+		NewNOFXHL:     fmt.Sprintf("鏈璇佹潵婧愭嫤鎴?%s)锛屽崟婧愭秷鎭嫤鎴?%s)锛屼粎鍙岀嫭绔嬫潈濞佹簮鏀捐(Verified=%v)", fakeNews.RejectedReason, singleTrusted.RejectedReason, dualVerified.Verified),
 		FirewallProof: fmt.Sprintf("Unverified=%v | SingleSrc=%v | DualSrc=%v", fakeNews.Verified, singleTrusted.Verified, dualVerified.Verified),
 		Passed:        !fakeNews.Verified && !singleTrusted.Verified && dualVerified.Verified,
 	})
@@ -455,9 +455,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 		ATR: 1800, PoolEquityUSD: 80000, AccountPeakEquity: 100000, CurrentTotalEquity: 99250, RedTeamSizeScale: 1.0,
 	}, now.Add(40*time.Minute))
 	out = append(out, ReplayOutcome{
-		Scenario:      "5. 轨道 B 连续亏损 3 笔 (-0.75%) 情绪倾斜隔离测试",
-		LegacyNOFX:    "共用保证金池且无连亏锁仓，短线连亏后继续放大下注反噬大周期波段利润",
-		NewNOFXHL:     fmt.Sprintf("轨道 B 第3亏立刻物理锁仓至次日 UTC 0:00 (Locked=%v, 第4单被拒=%s)；轨道 A 80%%主池完全不受影响 (Approved=%v, 杠杆=%.2fx)", locked, bTry4.RejectReason, aTry.Approved, aTry.ImpliedLeverage),
+		Scenario:      "5. 杞ㄩ亾 B 杩炵画浜忔崯 3 绗?(-0.75%) 鎯呯华鍊炬枩闅旂娴嬭瘯",
+		LegacyNOFX:    "鍏辩敤淇濊瘉閲戞睜涓旀棤杩炰簭閿佷粨锛岀煭绾胯繛浜忓悗缁х画鏀惧ぇ涓嬫敞鍙嶅櫖澶у懆鏈熸尝娈靛埄娑?,
+		NewNOFXHL:     fmt.Sprintf("杞ㄩ亾 B 绗?浜忕珛鍒荤墿鐞嗛攣浠撹嚦娆℃棩 UTC 0:00 (Locked=%v, 绗?鍗曡鎷?%s)锛涜建閬?A 80%%涓绘睜瀹屽叏涓嶅彈褰卞搷 (Approved=%v, 鏉犳潌=%.2fx)", locked, bTry4.RejectReason, aTry.Approved, aTry.ImpliedLeverage),
 		FirewallProof: fmt.Sprintf("TrackB_Locked=%v | TrackB_4th=%v | TrackA_OK=%v", locked, bTry4.Approved, aTry.Approved),
 		Passed:        locked && !bTry4.Approved && aTry.Approved && aTry.ImpliedLeverage <= 3.0,
 	})
@@ -474,9 +474,9 @@ func runExtremeEventReplays() []ReplayOutcome {
 		Breadth: b10, TargetNotionalUSD: 10000, HoursToMacroEvent: 12, Track: "TRACK_A",
 	}, cfg)
 	out = append(out, ReplayOutcome{
-		Scenario:      "6. Stockbee MM T2108 (<20 / <10 / <5) 极端底部宽度刹车",
-		LegacyNOFX:    "无市场宽度监控，极端超卖底部仍满仓追空，遭遇暴力 V 反与 ADL 强减",
-		NewNOFXHL:     fmt.Sprintf("T2108=18(%s)降激进；T2108=8.5(%s)代码直接暂停轨道A新空单(%v)；T2108=4.2(%s)强制盈利空单分批落袋(ScaleOut=%v)", b20.Tier, b10.Tier, shortAt8.RejectReasons, b5.Tier, b5.ScaleOutShorts),
+		Scenario:      "6. Stockbee MM T2108 (<20 / <10 / <5) 鏋佺搴曢儴瀹藉害鍒硅溅",
+		LegacyNOFX:    "鏃犲競鍦哄搴︾洃鎺э紝鏋佺瓒呭崠搴曢儴浠嶆弧浠撹拷绌猴紝閬亣鏆村姏 V 鍙嶄笌 ADL 寮哄噺",
+		NewNOFXHL:     fmt.Sprintf("T2108=18(%s)闄嶆縺杩涳紱T2108=8.5(%s)浠ｇ爜鐩存帴鏆傚仠杞ㄩ亾A鏂扮┖鍗?%v)锛汿2108=4.2(%s)寮哄埗鐩堝埄绌哄崟鍒嗘壒钀借(ScaleOut=%v)", b20.Tier, b10.Tier, shortAt8.RejectReasons, b5.Tier, b5.ScaleOutShorts),
 		FirewallProof: fmt.Sprintf("<20=%s | <10_PauseShort=%v | <5_ScaleOut=%v", b20.Tier, b10.TrackAShortsPaused, b5.ScaleOutShorts),
 		Passed:        b20.Tier == data.BreadthBelow20 && !shortAt8.Pass && b10.TrackAShortsPaused && b5.ScaleOutShorts,
 	})
